@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "IzraelInfo",
+    "slug": "izraelinfo-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "sdkVersion": "51.0.0",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "locales": {
+      "en": "./locales/en.json",
+      "he": "./locales/he.json",
+      "hu": "./locales/hu.json"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.izraelinfo.app",
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleLocalizations": [
+          "en",
+          "he",
+          "hu"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.izraelinfo.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#6B8E3D"
+      },
+      "supportsRtl": true
+    },
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-localization"
+    ]
+  }
+}
