@@ -4,6 +4,7 @@
     "slug": "izraelinfo-app",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/bogyo.png",
     "sdkVersion": "51.0.0",
     "platforms": [
       "ios",
@@ -33,6 +34,7 @@
     "android": {
       "package": "com.izraelinfo.app",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/bogyo.png",
         "backgroundColor": "#6B8E3D"
       },
       "supportsRtl": true

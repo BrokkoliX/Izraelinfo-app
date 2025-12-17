@@ -10,4 +10,5 @@ export const wp = axios.create({
 export const wpEndpoints = {
   posts: "/posts",
   categories: "/categories",
+  users: "/users",
 };

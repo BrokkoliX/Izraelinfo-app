@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { RouteProp, useRoute } from "@react-navigation/native";
-import type { RootStackParamList } from "../../app/navigation/RootNavigator";
+import { useTranslation } from "react-i18next";
+import type { HomeStackParamList } from "../../app/navigation/HomeStack";
 import { useQuery } from "@tanstack/react-query";
 import { wp, wpEndpoints } from "../../core/api/wpClient";
 import type { WpPost } from "../../core/api/wpTypes";
@@ -10,9 +11,11 @@ import * as Linking from "expo-linking";
 import { theme } from "../../app/theme/theme";
 import { removeScripts, stripHtml } from "../../core/utils/html";
 import { toggleBookmark } from "../../core/storage/bookmarks";
+import { useAuthorFromRSS } from "../../core/hooks/useRSSAuthors";
 
 export function ArticleScreen() {
-  const route = useRoute<RouteProp<RootStackParamList, "Article">>();
+  const { t } = useTranslation();
+  const route = useRoute<RouteProp<HomeStackParamList, "Article">>();
   const { width } = useWindowDimensions();
   const [bookmarkStatus, setBookmarkStatus] = useState<"idle" | "saved">("idle");
 
@@ -25,6 +28,7 @@ export function ArticleScreen() {
   });
 
   const title = stripHtml(q.data?.title?.rendered ?? "");
+  const author = useAuthorFromRSS(q.data?.id) ?? "";
   const html = useMemo(() => removeScripts(q.data?.content?.rendered ?? ""), [q.data?.content?.rendered]);
 
   return (
@@ -32,8 +36,19 @@ export function ArticleScreen() {
       {q.isLoading ? <ActivityIndicator /> : null}
 
       {!!title && (
-        <Text style={{ fontSize: 22, fontWeight: "800", color: theme.colors.text, marginBottom: theme.spacing(2) }}>
+        <Text style={{ fontSize: 22, fontWeight: "800", color: theme.colors.text, marginBottom: theme.spacing(1) }}>
           {title}
+        </Text>
+      )}
+
+      {author && (
+        <Text style={{ 
+          fontSize: 14, 
+          color: theme.colors.muted, 
+          fontStyle: "italic",
+          marginBottom: theme.spacing(2)
+        }}>
+          {t("by")} {author}
         </Text>
       )}
 

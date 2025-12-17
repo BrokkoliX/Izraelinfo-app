@@ -5,11 +5,11 @@ import { useCategories } from "./hooks";
 import { theme } from "../../app/theme/theme";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../../app/navigation/RootNavigator";
+import type { CategoriesStackParamList } from "../../app/navigation/CategoriesStack";
 
 export function CategoriesScreen() {
   const { t } = useTranslation();
-  const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const nav = useNavigation<NativeStackNavigationProp<CategoriesStackParamList>>();
   const q = useCategories();
   const [filter, setFilter] = useState("");
 

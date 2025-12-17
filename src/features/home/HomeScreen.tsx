@@ -1,70 +1,123 @@
 import React from "react";
-import { ActivityIndicator, FlatList, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, ScrollView, Text, View, RefreshControl } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useLatestPosts } from "./hooks";
-import { stripHtml } from "../../core/utils/html";
-import { Image } from "expo-image";
+import { 
+  useFeaturedPosts, 
+  useLatest6Posts, 
+  useTopLevelCategories, 
+  useLatest3PostsByCategory 
+} from "./hooks";
 import { theme } from "../../app/theme/theme";
-import { useNavigation } from "@react-navigation/native";
-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../../app/navigation/RootNavigator";
+import { FeaturedPostsSection } from "./components/FeaturedPostsSection";
+import { LatestPostsSection } from "./components/LatestPostsSection";
+import { CategorySection } from "./components/CategorySection";
+import { useRSSAuthors } from "../../core/hooks/useRSSAuthors";
+import type { WpCategory } from "../../core/api/wpTypes";
 
 export function HomeScreen() {
   const { t } = useTranslation();
-  const nav = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const q = useLatestPosts();
+  
+  // Fetch RSS authors to populate cache for all posts
+  useRSSAuthors();
+  
+  const featuredQuery = useFeaturedPosts();
+  const latestQuery = useLatest6Posts();
+  const categoriesQuery = useTopLevelCategories();
 
-  const posts = q.data?.pages.flat() ?? [];
+  // Get category post queries for each top-level category
+  const categories = categoriesQuery.data ?? [];
+  
+  const handleRefresh = async () => {
+    await Promise.all([
+      featuredQuery.refetch(),
+      latestQuery.refetch(),
+      categoriesQuery.refetch(),
+    ]);
+  };
+
+  const isRefreshing = featuredQuery.isFetching || latestQuery.isFetching || categoriesQuery.isFetching;
+  const hasError = featuredQuery.isError || latestQuery.isError || categoriesQuery.isError;
+  const isInitialLoading = 
+    featuredQuery.isLoading || latestQuery.isLoading || categoriesQuery.isLoading;
+
+  if (isInitialLoading) {
+    return (
+      <View style={{ 
+        flex: 1, 
+        backgroundColor: theme.colors.bg, 
+        justifyContent: "center", 
+        alignItems: "center" 
+      }}>
+        <ActivityIndicator size="large" />
+        <Text style={{ 
+          color: theme.colors.muted, 
+          marginTop: theme.spacing(2),
+          fontSize: 16
+        }}>
+          {t("loading")}
+        </Text>
+      </View>
+    );
+  }
 
   return (
-    <View style={{ flex: 1, padding: theme.spacing(2), backgroundColor: theme.colors.bg }}>
-      {q.isLoading ? (
-        <ActivityIndicator />
-      ) : (
-        <FlatList
-          data={posts}
-          keyExtractor={(item) => String(item.id)}
-          onEndReached={() => q.fetchNextPage()}
-          onEndReachedThreshold={0.4}
-          refreshing={q.isRefetching}
-          onRefresh={() => q.refetch()}
-          renderItem={({ item }) => {
-            const img = item._embedded?.["wp:featuredmedia"]?.[0]?.source_url;
-            const title = stripHtml(item.title?.rendered ?? "");
-            const excerpt = stripHtml(item.excerpt?.rendered ?? "");
-
-            return (
-              <Pressable
-                onPress={() => nav.navigate("Article", { postId: item.id, title })}
-                style={{
-                  backgroundColor: theme.colors.card,
-                  borderRadius: theme.radius.lg,
-                  padding: theme.spacing(2),
-                  marginBottom: theme.spacing(2),
-                }}
-              >
-                {!!img && (
-                  <Image
-                    source={{ uri: img }}
-                    style={{ height: 180, borderRadius: theme.radius.md, marginBottom: theme.spacing(1) }}
-                    contentFit="cover"
-                  />
-                )}
-                <Text style={{ fontSize: 18, fontWeight: "700", color: theme.colors.text, marginBottom: 6 }}>
-                  {title}
-                </Text>
-                <Text style={{ fontSize: 14, color: theme.colors.muted }}>{excerpt}</Text>
-              </Pressable>
-            );
-          }}
-          ListFooterComponent={q.isFetchingNextPage ? <ActivityIndicator /> : null}
+    <ScrollView 
+      style={{ flex: 1, backgroundColor: theme.colors.bg }}
+      refreshControl={
+        <RefreshControl 
+          refreshing={isRefreshing} 
+          onRefresh={handleRefresh}
+          tintColor={theme.colors.primary}
         />
+      }
+    >
+      {/* Featured Posts Section */}
+      <FeaturedPostsSection
+        posts={featuredQuery.data ?? []}
+        isLoading={featuredQuery.isLoading}
+        isError={featuredQuery.isError}
+      />
+
+      {/* Latest Posts Section */}
+      <LatestPostsSection
+        posts={latestQuery.data ?? []}
+        isLoading={latestQuery.isLoading}
+        isError={latestQuery.isError}
+      />
+
+      {/* Category Sections */}
+      {categories.map((category) => (
+        <CategorySectionWrapper 
+          key={category.id} 
+          category={category} 
+        />
+      ))}
+
+      {hasError && (
+        <View style={{ padding: theme.spacing(2) }}>
+          <Text style={{ 
+            color: theme.colors.danger, 
+            textAlign: "center",
+            fontSize: 14 
+          }}>
+            {t("error")}
+          </Text>
+        </View>
       )}
-      {q.isError ? (
-        <Text style={{ color: theme.colors.danger, paddingTop: 12 }}>
-          {t("error")}
-        </Text>
-      ) : null}
-    </View>
+    </ScrollView>
+  );
+}
+
+// Wrapper component to handle individual category post fetching
+function CategorySectionWrapper({ category }: { category: WpCategory }) {
+  const categoryPostsQuery = useLatest3PostsByCategory(category.id);
+  
+  return (
+    <CategorySection
+      category={category}
+      posts={categoryPostsQuery.data ?? []}
+      isLoading={categoryPostsQuery.isLoading}
+      isError={categoryPostsQuery.isError}
+    />
   );
 }

@@ -39,6 +39,7 @@ export const resources = {
       filterCategories: "Filter categories...",
       posts: "posts",
       featured: "Featured",
+      latestPosts: "Latest Posts",
       
       // Search
       searchPlaceholder: "Search articles...",
@@ -91,6 +92,7 @@ export const resources = {
       filterCategories: "סנן קטגוריות...",
       posts: "פוסטים",
       featured: "מומלצים",
+      latestPosts: "פוסטים אחרונים",
       
       // Search
       searchPlaceholder: "חפש מאמרים...",
@@ -143,6 +145,7 @@ export const resources = {
       filterCategories: "Kategóriák szűrése...",
       posts: "bejegyzés",
       featured: "Kiemelt",
+      latestPosts: "Legújabb bejegyzések",
       
       // Search
       searchPlaceholder: "Cikkek keresése...",
